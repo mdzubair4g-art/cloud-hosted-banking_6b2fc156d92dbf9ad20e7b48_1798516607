@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-aside"><div class="eyebrow"><span class="eyebrow-dot"></span> GET STARTED</div><h1>Make room for<br><span>better banking.</span></h1><p>Create a CloudBank demo account to explore secure account management and everyday banking operations.</p><div class="auth-aside-points"><span>✓ &nbsp; Secure password storage</span><span>✓ &nbsp; Personal account number</span><span>✓ &nbsp; Your own transaction history</span></div></div>
+  <div class="auth-card">
+    <div class="card-heading"><span class="eyebrow">NEW CUSTOMER</span><h2>Create your account</h2><p>It takes less than a minute.</p></div>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label>Full name<input type="text" name="full_name" value="{{ full_name or '' }}" autocomplete="name" maxlength="100" placeholder="e.g. Aisha Khan" required></label>
+      <label>Email address<input type="email" name="email" value="{{ email or '' }}" autocomplete="email" maxlength="254" placeholder="you@example.com" required></label>
+      <label>Password <span class="label-hint">At least 8 characters</span><input type="password" name="password" autocomplete="new-password" minlength="8" placeholder="Create a password" required></label>
+      <label>Confirm password<input type="password" name="confirm_password" autocomplete="new-password" minlength="8" placeholder="Enter it again" required></label>
+      <button class="button button-primary button-full" type="submit">Create account <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('main.login') }}">Sign in</a></p>
+  </div>
+</section>
+{% endblock %}

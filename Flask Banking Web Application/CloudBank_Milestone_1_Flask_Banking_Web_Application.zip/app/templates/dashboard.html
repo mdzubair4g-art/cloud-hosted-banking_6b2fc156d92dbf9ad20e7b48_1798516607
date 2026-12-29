@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<section class="page-heading dashboard-heading">
+  <div><div class="eyebrow"><span class="eyebrow-dot"></span> ACCOUNT OVERVIEW</div><h1>Hello, {{ user.full_name.split(' ')[0] }}.</h1><p>Here is what is happening with your CloudBank account.</p></div>
+  <a class="button button-outline" href="{{ url_for('main.transactions') }}">View all activity <span aria-hidden="true">→</span></a>
+</section>
+<section class="balance-panel">
+  <div><span class="balance-label">TOTAL AVAILABLE BALANCE</span><div class="big-balance">{{ user.balance_cents|money }}</div><div class="account-reference">Account number <b>{{ user.account_number }}</b></div></div>
+  <div class="balance-panel-note"><span class="balance-check">✓</span><span><b>Account active</b><small>Demo account · Local application</small></span></div>
+</section>
+<section class="stat-grid" aria-label="Transaction totals">
+  <article class="stat-card"><span class="stat-label">TOTAL DEPOSITS</span><strong>{{ summary.deposits|money }}</strong><small class="stat-foot"><span class="stat-dot dot-green"></span> Money added</small></article>
+  <article class="stat-card"><span class="stat-label">TOTAL WITHDRAWALS</span><strong>{{ summary.withdrawals|money }}</strong><small class="stat-foot"><span class="stat-dot dot-orange"></span> Money withdrawn</small></article>
+  <article class="stat-card"><span class="stat-label">TRANSFERRED OUT</span><strong>{{ summary.transfers_sent|money }}</strong><small class="stat-foot"><span class="stat-dot dot-blue"></span> Sent to other accounts</small></article>
+  <article class="stat-card"><span class="stat-label">TRANSFERRED IN</span><strong>{{ summary.transfers_received|money }}</strong><small class="stat-foot"><span class="stat-dot dot-purple"></span> Received from users</small></article>
+</section>
+<section class="dashboard-grid">
+  <div class="panel analytics-panel">
+    <div class="panel-heading"><div><span class="eyebrow">YOUR ACTIVITY</span><h2>Transaction analytics</h2></div><span class="panel-count">{{ summary.transaction_count }} total</span></div>
+    {% set metrics = [('Deposits', summary.deposits, 'bar-green'), ('Withdrawals', summary.withdrawals, 'bar-orange'), ('Transfers out', summary.transfers_sent, 'bar-blue'), ('Transfers in', summary.transfers_received, 'bar-purple')] %}
+    <div class="analytics-bars">
+      {% for label, value, color in metrics %}
+      <div class="analytics-row"><div class="analytics-label"><span>{{ label }}</span><b>{{ value|money }}</b></div><div class="bar-track"><div class="bar-fill {{ color }}" style="width: {{ (value * 100 / chart_max) if chart_max else 0 }}%"></div></div></div>
+      {% endfor %}
+    </div>
+    <p class="panel-footnote">Totals are calculated from completed transactions recorded in this demo account.</p>
+  </div>
+  <div class="panel quick-panel">
+    <div class="panel-heading"><div><span class="eyebrow">QUICK ACTIONS</span><h2>Move money</h2></div></div>
+    <form method="post" action="{{ url_for('main.deposit') }}" class="quick-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label for="deposit-amount">Deposit amount</label><div class="input-action"><span>₹</span><input id="deposit-amount" name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" placeholder="0.00" required><button type="submit" aria-label="Deposit">+</button></div>
+    </form>
+    <form method="post" action="{{ url_for('main.withdraw') }}" class="quick-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label for="withdraw-amount">Withdraw amount</label><div class="input-action"><span>₹</span><input id="withdraw-amount" name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" placeholder="0.00" required><button type="submit" class="action-minus" aria-label="Withdraw">−</button></div>
+    </form>
+    <form method="post" action="{{ url_for('main.transfer') }}" class="quick-form transfer-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label for="recipient-account">Transfer to account number</label><input id="recipient-account" class="plain-input" type="text" name="account_number" placeholder="CB0000000000" maxlength="12" required>
+      <label for="transfer-amount">Transfer amount</label><div class="input-action"><span>₹</span><input id="transfer-amount" name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" placeholder="0.00" required><button type="submit" class="action-transfer" aria-label="Transfer">→</button></div>
+    </form>
+  </div>
+</section>
+<section class="panel activity-panel">
+  <div class="panel-heading"><div><span class="eyebrow">RECENT ACTIVITY</span><h2>Latest transactions</h2></div><a class="inline-link" href="{{ url_for('main.transactions') }}">See all →</a></div>
+  {% if transactions %}
+    <div class="transaction-list">
+      {% for tx in transactions %}
+      <div class="transaction-row">
+        <div class="transaction-icon {% if tx.transaction_type in ['DEPOSIT', 'TRANSFER_RECEIVED'] %}positive-icon{% else %}negative-icon{% endif %}">{% if tx.transaction_type in ['DEPOSIT', 'TRANSFER_RECEIVED'] %}↙{% else %}↗{% endif %}</div>
+        <div class="transaction-main"><b>{{ tx.description }}</b><small>{{ tx.created_at[:10] }} · {{ tx.transaction_type.replace('_', ' ') }}</small></div>
+        <div class="transaction-value {% if tx.transaction_type in ['DEPOSIT', 'TRANSFER_RECEIVED'] %}positive-value{% endif %}">{% if tx.transaction_type in ['DEPOSIT', 'TRANSFER_RECEIVED'] %}+{% else %}−{% endif %}{{ tx.amount_cents|money }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><span class="empty-icon">↗</span><b>No transactions yet</b><p>Your deposits, withdrawals and transfers will appear here.</p></div>
+  {% endif %}
+</section>
+{% endblock %}
